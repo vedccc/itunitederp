@@ -13,8 +13,10 @@ import { LoginPage } from "./pages/login";
 import { NewCampaignPage } from "./pages/new-campaign";
 import { SectionPage } from "./pages/section";
 
-// Loaded when first opened, because it brings the charting library with it.
+// Loaded when first opened. The campaign page brings the charting library with it.
 const CampaignPage = lazy(() => import("./pages/campaign"));
+const EmailCampaignsPage = lazy(() => import("./pages/email-campaigns"));
+const EmailCampaignPage = lazy(() => import("./pages/email-campaign"));
 const HOME = "/campaigns/lead-qualification";
 
 export function App() {
@@ -54,6 +56,8 @@ function Shell({ me }: { me: Me }) {
               <Route path={HOME} element={<CampaignsPage />} />
               <Route path={`${HOME}/new`} element={<NewCampaignPage />} />
               <Route path={`${HOME}/:id`} element={<CampaignPage />} />
+              <Route path="/campaigns/email" element={<EmailCampaignsPage />} />
+              <Route path="/campaigns/email/:id" element={<EmailCampaignPage />} />
               <Route path="*" element={<SectionPage />} />
             </Routes>
           </Suspense>

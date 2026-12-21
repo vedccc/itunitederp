@@ -201,6 +201,152 @@ export type Database = {
         }
         Relationships: []
       }
+      flow_people: {
+        Row: {
+          created_at: string
+          due_at: string
+          flow_id: string
+          id: string
+          last_sent: string | null
+          lead_id: string
+          on_yes: Json | null
+          outcome: string | null
+          replied_at: string | null
+          status: string
+          steps: NonNullable<Json>
+          waiting_since: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          due_at?: string
+          flow_id: string
+          id?: string
+          last_sent?: string | null
+          lead_id: string
+          on_yes?: Json | null
+          outcome?: string | null
+          replied_at?: string | null
+          status?: string
+          steps: NonNullable<Json>
+          waiting_since?: string
+        }
+        Update: {
+          created_at?: string
+          due_at?: string
+          flow_id?: string
+          id?: string
+          last_sent?: string | null
+          lead_id?: string
+          on_yes?: Json | null
+          outcome?: string | null
+          replied_at?: string | null
+          status?: string
+          steps?: NonNullable<Json>
+          waiting_since?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flow_people_flow_id_fkey"
+            columns: ["flow_id"]
+            isOneToOne: false
+            referencedRelation: "flows"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "flow_people_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      flow_tasks: {
+        Row: {
+          body: string
+          closed_at: string | null
+          closed_by: string | null
+          created_at: string
+          id: string
+          kind: string
+          opened_at: string | null
+          person_id: string
+          status: string
+          subject: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          opened_at?: string | null
+          person_id: string
+          status?: string
+          subject?: string | null
+        }
+        Update: {
+          body?: string
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          opened_at?: string | null
+          person_id?: string
+          status?: string
+          subject?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flow_tasks_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "flow_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      flows: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          paused_at: string | null
+          status: string
+          steps: NonNullable<Json>
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          paused_at?: string | null
+          status?: string
+          steps?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          paused_at?: string | null
+          status?: string
+          steps?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
       job_listings: {
         Row: {
           company_id: string
@@ -487,6 +633,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      close_flow_task: {
+        Args: { result: string; task: string }
+        Returns: undefined
+      }
+      flow_reply: { Args: { person: string }; Returns: undefined }
       launch_campaign: {
         Args: {
           details: Json
@@ -497,6 +648,12 @@ export type Database = {
         }
         Returns: string
       }
+      pause_flow: { Args: { flow: string; pause: boolean }; Returns: undefined }
+      start_flow: {
+        Args: { flow: string; lead_ids: string[] }
+        Returns: number
+      }
+      stop_flow_person: { Args: { person: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

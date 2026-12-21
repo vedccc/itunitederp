@@ -39,6 +39,12 @@ supabase secrets set ANTHROPIC_API_KEY=...   # or in the dashboard: Edge Functio
 
 While developing you can read cards with your own Claude subscription instead, through Claude Code on your computer: uncomment `VITE_LOCAL_CARD_READER` and `CARD_READER_OWNER` in `.env.local`. Anthropic's terms allow a subscription only for its owner's own use, so that reader answers only your computer and your login, and is never part of the hosted site.
 
+## Email campaigns
+
+Creating one under Campaigns, Email Campaign opens a flow builder, where the team draws the follow-up for people on the Leads page: messages, calls, reminders, waits and branches. In the code and the database this is called a flow. The database moves people along, at once after a change and every 5 minutes for waits that have ended (`run-flows` in `pg_cron`). What is due shows under "To do", and the team sends it by hand until sending is connected.
+
+A sender would pick up `flow_tasks` rows with status `due`, then call `close_flow_task(id, 'done')`; for a reply it would call `flow_reply(person)`, and for an opened email set `flow_tasks.opened_at`. Those functions ask for a signed-in team member, so give the sender its own login.
+
 ## Put it online
 
 The site is static files. On Render, create a **Static Site** from this repo (`render.yaml` holds the same settings):
@@ -63,5 +69,6 @@ The app schedules and records messages, but nothing sends them. A worker still h
 - `src/styles.css`: theme colours
 - `src/lib/templates.json`: outreach messages
 - `supabase/functions/_shared/cards.ts`: what Claude is told when it reads a card
+- `src/lib/flows.ts`: flow steps, templates and checks
 - `src/lib/score.ts`: lead scoring
 - `src/lib/leads.ts`: every number shown on the dashboards
