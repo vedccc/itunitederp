@@ -5,13 +5,13 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
-import templates from "../lib/templates.json" with { type: "json" };
-import { scoreLead } from "../lib/score.ts";
+import templates from "../src/lib/templates.json" with { type: "json" };
+import { scoreLead } from "../src/lib/score.ts";
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const url = process.env.VITE_SUPABASE_URL;
 const { SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD, SEED_ADMIN_NAME = "Admin" } = process.env;
 if (!url || !SEED_ADMIN_EMAIL || !SEED_ADMIN_PASSWORD) {
-  throw new Error("Set NEXT_PUBLIC_SUPABASE_URL, SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD in .env.local");
+  throw new Error("Set VITE_SUPABASE_URL, SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD in .env.local");
 }
 
 // The secret key bypasses row level security, so it is never written to disk:

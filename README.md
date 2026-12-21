@@ -1,6 +1,6 @@
 # IT United ERP
 
-Lead qualification dashboard: campaigns, prospects, conversations and hiring signals. Next.js, Tailwind and Supabase.
+Lead qualification dashboard: campaigns, prospects, conversations and hiring signals. React (Vite), Tailwind and Supabase. There is no web server: the browser talks to Supabase, and row level security decides what each person can see and change.
 
 ## Run it
 
@@ -22,7 +22,7 @@ npm run seed                 # sample data and the first admin login
 
 `npm run seed` replaces only the sample campaigns, so run it again whenever their dates look old. It needs the Supabase CLI signed in, or `SUPABASE_SECRET_KEY` in the environment.
 
-After changing the schema: `supabase gen types typescript --linked --schema public > lib/database.types.ts`
+After changing the schema: `supabase gen types typescript --linked --schema public > src/lib/database.types.ts`
 
 **Access:** a signed-in user sees data only if they have a row in `team_members`. To add someone, create the user in Supabase Authentication, then insert their id into `team_members`.
 
@@ -30,10 +30,23 @@ After changing the schema: `supabase gen types typescript --linked --schema publ
 
 On the Leads page, "Upload business cards" sends each photo to Claude, which reads it and creates the lead. Photos are kept in the private `business-cards` storage bucket. Details Claude found hard to read are marked "Check details" until someone saves the lead. A person who is already a lead is not added twice.
 
-Claude can be reached in two ways, set in `.env.local`:
+The photo is read by a Supabase Edge Function, `supabase/functions/read-card`, for signed-in team members only. It needs a Claude API key, billed to that key's owner:
 
-- `ANTHROPIC_API_KEY`: for teammates and hosting. Billed to your Console account.
-- `CARD_READER=claude-code`: uses the Claude Code sign-in on this computer. Anthropic's terms allow a subscription only for its owner's own use, so the app refuses this mode for anyone on another computer.
+```bash
+supabase functions deploy read-card
+supabase secrets set ANTHROPIC_API_KEY=...   # or in the dashboard: Edge Functions, Secrets
+```
+
+While developing you can read cards with your own Claude subscription instead, through Claude Code on your computer: uncomment `VITE_LOCAL_CARD_READER` and `CARD_READER_OWNER` in `.env.local`. Anthropic's terms allow a subscription only for its owner's own use, so that reader answers only your computer and your login, and is never part of the hosted site.
+
+## Put it online
+
+The site is static files. On Render, create a **Static Site** from this repo (`render.yaml` holds the same settings):
+
+- Build command: `npm install && npm run build`
+- Publish directory: `dist`
+- Environment: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Both end up in the site and are safe to be public.
+- Redirects/Rewrites: source `/*`, destination `/index.html`, action **Rewrite**. Without it, reloading any page but the first gives "Not found".
 
 ## What is not connected yet
 
@@ -46,9 +59,9 @@ The app schedules and records messages, but nothing sends them. A worker still h
 
 ## Where things are
 
-- `lib/brand.ts`: product name, agent name and time zone
-- `app/globals.css`: theme colours
-- `lib/templates.json`: outreach messages
-- `lib/read-card.ts`: what Claude is told when it reads a card
-- `lib/score.ts`: lead scoring
-- `lib/leads.ts`: every number shown on the dashboards
+- `src/lib/brand.ts`: product name, agent name and time zone
+- `src/styles.css`: theme colours
+- `src/lib/templates.json`: outreach messages
+- `supabase/functions/_shared/cards.ts`: what Claude is told when it reads a card
+- `src/lib/score.ts`: lead scoring
+- `src/lib/leads.ts`: every number shown on the dashboards

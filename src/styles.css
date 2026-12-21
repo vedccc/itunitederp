@@ -1,0 +1,95 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+@theme {
+  /* Matte dark, from the logo: neutral charcoal, white and the "IT" cyan. */
+  --color-bg: #161718;
+  --color-rail: #1a1b1d;
+  --color-panel: #1f2022;
+  --color-raised: #2a2c2e;
+  --color-line: #36383b;
+  --color-ink: #f0f1f2;
+  --color-dim: #adb0b3;
+  --color-faint: #93979b;
+
+  --color-brand: #00cffb;
+  --color-brand-hover: #4ddcfc;
+  --color-on-brand: #00232b;
+  --color-whatsapp: #7fc69a;
+  --color-email: #84b1f0;
+  --color-linkedin: #a9a8f2;
+  --color-indeed: #d3a5d8;
+  /* Hiring signals are warm, so they never read as a button or a link. */
+  --color-hiring: #e8a56b;
+  --color-reply: #dcc062;
+  --color-bad: #e88f8f;
+  --color-bubble-whatsapp: #24362c;
+  --color-bubble-email: #253043;
+
+  /* Chart steps: checked for contrast and colour-blind separation on --color-panel. */
+  --color-chart-whatsapp: #4a9a5f;
+  --color-chart-email: #1c94c6;
+  --color-chart-reply: #b5852a;
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Inter Variable", sans-serif;
+}
+
+@layer base {
+  html { color-scheme: dark; background: var(--color-bg); }
+  body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); font-size: 14px; }
+  button:not(:disabled), summary, [role="tab"] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+  * { scrollbar-color: #4b4e52 transparent; scrollbar-width: thin; }
+}
+
+@utility label-caps {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-dim);
+}
+
+@utility agent-tint {
+  background: color-mix(in srgb, var(--color-brand) 7%, var(--color-panel));
+  border-color: color-mix(in srgb, var(--color-brand) 34%, var(--color-panel));
+}
+
+@utility hiring-tint {
+  background: color-mix(in srgb, var(--color-hiring) 8%, var(--color-panel));
+  border-color: color-mix(in srgb, var(--color-hiring) 34%, var(--color-panel));
+}
+
+@utility chat-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Right-hand drawers are native modal dialogs, so stacking, focus trapping and
+   Esc come from the browser. */
+dialog.drawer {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: none;
+  max-width: 100vw;
+  border: 0;
+  border-left: 1px solid var(--color-line);
+  background: var(--color-bg);
+  color: inherit;
+  padding: 0;
+  translate: 0;
+  transition: translate 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog.drawer[open] { display: flex; flex-direction: column; }
+dialog.drawer::backdrop { background: rgb(12 13 15 / 0.62); }
+@starting-style {
+  dialog.drawer[open] { translate: 100% 0; }
+}
+
+@keyframes swap-in { from { opacity: 0; translate: 0 4px; } }
+.swap-in { animation: swap-in 0.35s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
