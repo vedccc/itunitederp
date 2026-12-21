@@ -1,0 +1,15 @@
+{
+  "whatsapp": [
+    { "body": "Hi {first}, this is IT United 👋 We help companies like {company} ship web and mobile products faster with dedicated dev teams. Would you be open to a quick 15-min chat this week?" },
+    { "body": "Hi {first}, just following up on my last message. We work with several {industry} teams on extra development capacity. Happy to share how it works if useful?" },
+    { "body": "Hey {first}, if {company} is growing the team, we can suggest pre-vetted developers. Should I send a few profiles?" },
+    { "body": "Hi {first}, last note from me. If the timing is off, just reply \"later\" and I'll check back next quarter." }
+  ],
+  "email": [
+    { "subject": "Pre-vetted developers for {company}", "body": "Hi {first},\n\nI'm reaching out from IT United. We provide dedicated developers to {industry} companies, working in your time zone and your tools.\n\nWould a 15-minute call this week make sense?" },
+    { "subject": "Re: Pre-vetted developers for {company}", "body": "Hi {first},\n\nFollowing up on my note below. If you have open engineering roles, we can cover them while you hire.\n\nIs that worth a short conversation?" },
+    { "subject": "How this would work for {company}", "body": "Hi {first},\n\nIn short: you tell us the role, we send two or three profiles, and you interview whoever you like. You only pay once someone starts.\n\nShall I send a few profiles?" },
+    { "subject": "Still hiring at {company}?", "body": "Hi {first},\n\nChecking whether adding developers is still a priority for {company}. A one-line reply is plenty." },
+    { "subject": "Closing the loop", "body": "Hi {first},\n\nI haven't heard back, so I'll stop here. If you need developers later on, just reply to this email." }
+  ]
+}
