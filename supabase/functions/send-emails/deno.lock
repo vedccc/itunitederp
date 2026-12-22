@@ -1,0 +1,21 @@
+{
+  "version": "5",
+  "specifiers": {
+    "npm:nodemailer@^7.0.12": "7.0.13",
+    "npm:postgres@^3.4.7": "3.4.11"
+  },
+  "npm": {
+    "nodemailer@7.0.13": {
+      "integrity": "sha512-PNDFSJdP+KFgdsG3ZzMXCgquO7I6McjY2vlqILjtJd0hy8wEvtugS9xKRF2NWlPNGxvLCXlTNIae4serI7dinw=="
+    },
+    "postgres@3.4.11": {
+      "integrity": "sha512-Nq+91BoO4YpEuINyPO+Vq61gyZSqLnhYxxlmTM4yFnJNljC8awbwLlIfUyWlLFLb05Vkx3pPfv6FSvCu/CA2CA=="
+    }
+  },
+  "workspace": {
+    "dependencies": [
+      "npm:nodemailer@^7.0.12",
+      "npm:postgres@^3.4.7"
+    ]
+  }
+}

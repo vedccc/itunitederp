@@ -1,7 +1,10 @@
-import { Info, Trash2, TriangleAlert } from "lucide-react";
-import { useRef, useState } from "react";
+import { Info, Send, Trash2, TriangleAlert } from "lucide-react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { BRAND } from "@/lib/brand";
 import { FIELDS, fillIn, hasMessage, STEPS, stepProblem, type Person, type Placed, type Step } from "@/lib/flows";
-import type { FlowLead } from "@/lib/flow-data";
+import { sendTestEmail, type FlowLead } from "@/lib/flow-data";
+import { db } from "@/lib/supabase";
+import { toast } from "./toast";
 import { LEAD_STATUSES, STATUS_LABEL, type LeadStatus } from "@/lib/lead-fields";
 import { Drawer } from "./drawer";
 import { StepIcon } from "./flow-canvas";
@@ -28,7 +31,7 @@ const BODY = {
 };
 const EXAMPLE: Person = { full_name: "Alex Example", company: "Example Ltd", job_title: "CTO", city: "Pune", industry: "Software", phone: null, email: null };
 
-export function FlowStepDrawer({ placed, leads, onChange, onRemove, onClose }: { placed: Placed; leads: FlowLead[]; onChange: (c: Partial<Step>) => void; onRemove: () => void; onClose: () => void }) {
+export function FlowStepDrawer({ flowId, placed, leads, onChange, onRemove, onClose }: { flowId: string; placed: Placed; leads: FlowLead[]; onChange: (c: Partial<Step>) => void; onRemove: () => void; onClose: () => void }) {
   const { step } = placed;
   const body = useRef<HTMLTextAreaElement>(null);
   const subject = useRef<HTMLInputElement>(null);
@@ -83,7 +86,8 @@ export function FlowStepDrawer({ placed, leads, onChange, onRemove, onClose }: {
             <select value={step.status} onChange={(e) => onChange({ status: e.target.value as LeadStatus })} className={cx(inputClass, "mt-1.5")}>{LEAD_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select>
           </label>
         )}
-        {step.type === "opened" && <Note>Opens can only be counted once an email service is connected. Until then everyone takes the “Not opened” branch.</Note>}
+        {step.type === "email" && <Note>{`Sent by itself from ${BRAND.mailFrom} when the step is reached. A follow-up email to the same person lands in the same thread.`}</Note>}
+        {step.type === "opened" && <Note>Opens are not counted yet, so for now everyone takes the “Not opened” branch.</Note>}
         {step.type === "handover" && <Note>The campaign ends here for this person, and they are marked “With sales”.</Note>}
         {problem && <p className="flex items-center gap-2 rounded-lg border border-reply/30 bg-reply/10 px-3 py-2 text-[13px] text-reply"><TriangleAlert aria-hidden className="size-4 shrink-0" />{problem}.</p>}
 
@@ -96,6 +100,7 @@ export function FlowStepDrawer({ placed, leads, onChange, onRemove, onClose }: {
                 : <span className="text-xs text-dim">For an example lead</span>}
             </div>
             <MessageBubble step={step} person={lead} />
+            {step.type === "email" && <TestSend flowId={flowId} step={step} person={lead} leadId={leads.some((l) => l.id === person) ? person : null} />}
           </section>
         )}
       </div>
@@ -106,4 +111,32 @@ export function FlowStepDrawer({ placed, leads, onChange, onRemove, onClose }: {
     </Drawer>
   );
 }
+const plain = (text: string, person: Person) => fillIn(text, person).map((p) => p.text).join("");
+
+/** Sends this email, filled in for the previewed lead, to an address of the teammate's choosing. */
+function TestSend({ flowId, step, person, leadId }: { flowId: string; step: Step; person: Person; leadId: string | null }) {
+  const [to, setTo] = useState("");
+  const [pending, start] = useTransition();
+  // Starts as the signed-in teammate's own address.
+  useEffect(() => {
+    let live = true;
+    void db.auth.getSession().then(({ data }) => { if (live && data.session?.user.email) setTo((t) => t || data.session!.user.email!); });
+    return () => { live = false; };
+  }, []);
+  const send = () => start(async () => {
+    const { error } = await sendTestEmail({ to: to.trim(), subject: plain(step.subject ?? "", person), body: plain(step.body ?? "", person), lead: leadId, flow: flowId });
+    toast(error ?? `Test sent to ${to.trim()}. It is under Sent on the Email campaigns page.`, !!error);
+  });
+  return (
+    <form className="mt-3.5 rounded-xl border border-line bg-rail p-3" onSubmit={(e) => { e.preventDefault(); send(); }}>
+      <label className="block text-[13px] font-medium" htmlFor="test-to">Send a test</label>
+      <p className="mt-0.5 text-xs text-dim">{`This email, filled in for ${person.full_name}, with “[Test]” before the subject. The lead does not get it.`}</p>
+      <div className="mt-2.5 flex gap-2">
+        <input id="test-to" type="email" required autoComplete="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder="you@theitunited.com" className={cx(inputClass, "!py-1.5")} />
+        <Button type="submit" className="shrink-0 !h-[34px] !px-3" disabled={pending || !to.trim()}><Send aria-hidden className="size-3.5" />{pending ? "Sending…" : "Send test"}</Button>
+      </div>
+    </form>
+  );
+}
+
 const Note = ({ children }: { children: string }) => <p className="flex gap-2.5 rounded-lg border border-brand/25 bg-brand/5 px-3 py-2.5 text-[13px]"><Info aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" />{children}</p>;

@@ -14,7 +14,7 @@
 - "To do" lists what is due. Until sending is connected the team sends it: open WhatsApp or email with the text filled in, then mark it sent.
 
 ## Not now
-Sending by itself (needs a WhatsApp Business account and an email service), LinkedIn, A/B versions, the inbox (next).
+Sending WhatsApp by itself (needs a WhatsApp Business account; email sending was added later), LinkedIn, A/B versions, the inbox (next).
 
 ## Approaches
 1. **Own tables, shown as email campaigns (chosen).** Leads and branching steps don't fit campaigns, which use `prospects` and numbered steps.

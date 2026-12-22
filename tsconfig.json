@@ -31,5 +31,7 @@
     "card-reader",
     "vite.config.ts",
     "supabase/functions/_shared"
-  ]
+  ],
+  // Server-only code for the Supabase functions; deno check covers it.
+  "exclude": ["supabase/functions/_shared/mail.ts"]
 }

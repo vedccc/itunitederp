@@ -1,12 +1,13 @@
 import { ArrowRight, Plus } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { createFlow, type FlowCard, type FlowStatus, type FlowTask } from "@/lib/flow-data";
+import { createFlow, type FlowCard, type FlowStatus, type FlowTask, type SentEmail } from "@/lib/flow-data";
 import { allSteps, TEMPLATES } from "@/lib/flows";
 import { ago, plural } from "@/lib/format";
 import { StatusPill } from "./campaign-list";
 import { Drawer } from "./drawer";
 import { StepIcon } from "./flow-canvas";
+import { SentEmails } from "./flow-sent";
 import { FlowTasks } from "./flow-tasks";
 import { LiveRefresh } from "./live-refresh";
 import { toast } from "./toast";
@@ -16,21 +17,23 @@ export function FlowStatusPill({ status }: { status: FlowStatus }) {
   return status === "draft" ? <Pill className="border-line bg-raised text-dim">Not started</Pill> : <StatusPill status={status} />;
 }
 
-export function FlowList({ flows, tasks, now }: { flows: FlowCard[]; tasks: FlowTask[]; now: number }) {
+export function FlowList({ flows, tasks, sent, bounceCheck, now }: { flows: FlowCard[]; tasks: FlowTask[]; sent: SentEmail[]; bounceCheck: number | null; now: number }) {
   const [params, setParams] = useSearchParams();
   const [creating, setCreating] = useState(false);
-  const tab = params.get("tab") === "todo" ? "todo" : "flows";
+  const asked = params.get("tab");
+  const tab = asked === "todo" || asked === "sent" ? asked : "flows";
   const open = tasks.filter((t) => !t.flow.paused);
   return (
     <div className="space-y-5">
       <LiveRefresh table="flow_people" />
+      <LiveRefresh table="sent_emails" />
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div><h1 className="font-display text-xl font-bold">Email campaigns</h1><p className="mt-0.5 text-[13px] text-dim">Email your leads and design every follow-up, step by step</p></div>
         <Button kind="primary" onClick={() => setCreating(true)}><Plus aria-hidden className="size-4" />New email campaign</Button>
       </header>
-      <div className="flex"><Segmented label="Show" value={tab} onChange={(t) => setParams(t === "todo" ? { tab: t } : {}, { replace: true })} options={[{ value: "flows", label: `Campaigns (${flows.length})` }, { value: "todo", label: `To do (${open.length})` }]} /></div>
+      <div className="flex"><Segmented label="Show" value={tab} onChange={(t) => setParams(t === "flows" ? {} : { tab: t }, { replace: true })} options={[{ value: "flows", label: `Campaigns (${flows.length})` }, { value: "todo", label: `To do (${open.length})` }, { value: "sent", label: `Sent (${sent.length})` }]} /></div>
 
-      {tab === "todo" ? <FlowTasks tasks={open} now={now} showFlow /> : !flows.length ? (
+      {tab === "sent" ? <SentEmails sent={sent} bounceCheck={bounceCheck} now={now} /> : tab === "todo" ? <FlowTasks tasks={open} now={now} showFlow /> : !flows.length ? (
         <div className="rounded-xl border border-dashed border-line pb-10 text-center"><Empty title="No email campaigns yet">Create one and design its flow, or start from a template.</Empty><Button onClick={() => setCreating(true)}>New email campaign</Button></div>
       ) : (
         <ul className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">

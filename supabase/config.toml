@@ -386,3 +386,19 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 [functions.read-card]
 # The function checks the sign-in and team membership itself.
 verify_jwt = false
+
+[functions.send-emails]
+# Called by pg_cron without a key. It takes no input and only sends what is already due.
+verify_jwt = false
+
+[functions.send-test-email]
+# The function checks the sign-in and team membership itself, like read-card.
+verify_jwt = false
+
+[functions.whatsapp-webhook]
+# Meta calls it without a Supabase key. GET checks the verify token; POST checks Meta's signature.
+verify_jwt = false
+
+[functions.check-bounces]
+# Called by pg_cron without a key. It takes no input and only reads bounce notices.
+verify_jwt = false

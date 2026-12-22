@@ -1,0 +1,7 @@
+{
+  "imports": {
+    "nodemailer": "npm:nodemailer@^7.0.12",
+    "postgres": "npm:postgres@^3.4.7",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@^2.120.1"
+  }
+}

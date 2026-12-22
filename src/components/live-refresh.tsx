@@ -3,7 +3,7 @@ import { db } from "@/lib/supabase";
 import { refresh } from "@/lib/use-data";
 
 /** Reloads the page data when the agent records an event, or someone moves along a flow, in any session. */
-export function LiveRefresh({ campaignId, table = "agent_events" }: { campaignId?: string; table?: "agent_events" | "flow_people" }) {
+export function LiveRefresh({ campaignId, table = "agent_events" }: { campaignId?: string; table?: "agent_events" | "flow_people" | "sent_emails" }) {
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const channel = db

@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "nodemailer": "npm:nodemailer@^7.0.12",
+    "postgres": "npm:postgres@^3.4.7"
+  }
+}

@@ -1,7 +1,7 @@
 import { BRAND } from "./brand";
 
 const MIN = 60_000;
-const HOUR = 60 * MIN;
+export const HOUR = 60 * MIN;
 export const DAY = 24 * HOUR;
 
 // Built from parts instead of Intl's own string, because Node and browsers can

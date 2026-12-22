@@ -4,4 +4,6 @@ export const BRAND = {
   product: "ERP",
   agent: "Qualifier Agent",
   timeZone: "Asia/Kolkata",
+  /** The mailbox campaign emails are sent from (set as SMTP_USER in Supabase). */
+  mailFrom: "prayag@theitunited.com",
 } as const;

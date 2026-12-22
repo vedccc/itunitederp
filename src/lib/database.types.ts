@@ -264,39 +264,54 @@ export type Database = {
       }
       flow_tasks: {
         Row: {
+          attempts: number
           body: string
           closed_at: string | null
           closed_by: string | null
           created_at: string
           id: string
           kind: string
+          message_id: string | null
           opened_at: string | null
           person_id: string
+          retry_at: string | null
+          send_error: string | null
+          sending_at: string | null
           status: string
           subject: string | null
         }
         ComputedFields: never
         Insert: {
+          attempts?: number
           body?: string
           closed_at?: string | null
           closed_by?: string | null
           created_at?: string
           id?: string
           kind: string
+          message_id?: string | null
           opened_at?: string | null
           person_id: string
+          retry_at?: string | null
+          send_error?: string | null
+          sending_at?: string | null
           status?: string
           subject?: string | null
         }
         Update: {
+          attempts?: number
           body?: string
           closed_at?: string | null
           closed_by?: string | null
           created_at?: string
           id?: string
           kind?: string
+          message_id?: string | null
           opened_at?: string | null
           person_id?: string
+          retry_at?: string | null
+          send_error?: string | null
+          sending_at?: string | null
           status?: string
           subject?: string | null
         }
@@ -498,6 +513,22 @@ export type Database = {
           },
         ]
       }
+      mailbox_checks: {
+        Row: {
+          checked_at: string
+          id: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at: string
+          id?: boolean
+        }
+        Update: {
+          checked_at?: string
+          id?: boolean
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           body: string
@@ -606,6 +637,80 @@ export type Database = {
           },
         ]
       }
+      sent_emails: {
+        Row: {
+          bounce_reason: string | null
+          bounced_at: string | null
+          flow_id: string | null
+          flow_name: string | null
+          id: string
+          kind: string
+          lead_id: string | null
+          message_id: string
+          sent_at: string
+          sent_by: string | null
+          subject: string
+          task_id: string | null
+          to_email: string
+          to_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          bounce_reason?: string | null
+          bounced_at?: string | null
+          flow_id?: string | null
+          flow_name?: string | null
+          id?: string
+          kind: string
+          lead_id?: string | null
+          message_id: string
+          sent_at?: string
+          sent_by?: string | null
+          subject?: string
+          task_id?: string | null
+          to_email: string
+          to_name?: string | null
+        }
+        Update: {
+          bounce_reason?: string | null
+          bounced_at?: string | null
+          flow_id?: string | null
+          flow_name?: string | null
+          id?: string
+          kind?: string
+          lead_id?: string | null
+          message_id?: string
+          sent_at?: string
+          sent_by?: string | null
+          subject?: string
+          task_id?: string | null
+          to_email?: string
+          to_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sent_emails_flow_id_fkey"
+            columns: ["flow_id"]
+            isOneToOne: false
+            referencedRelation: "flows"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sent_emails_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sent_emails_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "flow_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       team_members: {
         Row: {
           created_at: string
@@ -625,6 +730,34 @@ export type Database = {
           full_name?: string
           role?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      whatsapp_events: {
+        Row: {
+          id: number
+          kind: string
+          message_id: string | null
+          payload: NonNullable<Json>
+          received_at: string
+          wa_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: never
+          kind: string
+          message_id?: string | null
+          payload: NonNullable<Json>
+          received_at?: string
+          wa_id?: string | null
+        }
+        Update: {
+          id?: never
+          kind?: string
+          message_id?: string | null
+          payload?: NonNullable<Json>
+          received_at?: string
+          wa_id?: string | null
         }
         Relationships: []
       }
@@ -649,6 +782,7 @@ export type Database = {
         Returns: string
       }
       pause_flow: { Args: { flow: string; pause: boolean }; Returns: undefined }
+      retry_email: { Args: { task: string }; Returns: undefined }
       start_flow: {
         Args: { flow: string; lead_ids: string[] }
         Returns: number

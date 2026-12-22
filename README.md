@@ -41,9 +41,19 @@ While developing you can read cards with your own Claude subscription instead, t
 
 ## Email campaigns
 
-Creating one under Campaigns, Email Campaign opens a flow builder, where the team draws the follow-up for people on the Leads page: messages, calls, reminders, waits and branches. In the code and the database this is called a flow. The database moves people along, at once after a change and every 5 minutes for waits that have ended (`run-flows` in `pg_cron`). What is due shows under "To do", and the team sends it by hand until sending is connected.
+Creating one under Campaigns, Email Campaign opens a flow builder, where the team draws the follow-up for people on the Leads page: messages, calls, reminders, waits and branches. In the code and the database this is called a flow. The database moves people along, at once after a change and every 5 minutes for waits that have ended (`run-flows` in `pg_cron`). What is due shows under "To do". WhatsApp messages, calls and reminders are done by hand there.
 
-A sender would pick up `flow_tasks` rows with status `due`, then call `close_flow_task(id, 'done')`; for a reply it would call `flow_reply(person)`, and for an opened email set `flow_tasks.opened_at`. Those functions ask for a signed-in team member, so give the sender its own login.
+Emails send by themselves. Every minute `pg_cron` calls the `send-emails` Supabase function, which claims due emails (`private.claim_emails`), sends them through the mailbox's own SMTP server and records each one (`private.email_sent`), so the campaign moves on. Details:
+
+- Settings are Supabase secrets: `SMTP_USER` and `SMTP_PASS` (the mailbox login), and optionally `SMTP_FROM_NAME`, `SMTP_HOST` (default `smtpout.secureserver.net`, GoDaddy), `SMTP_PORT` (465) and `SMTP_DAILY_LIMIT` (200 a day). Change the password with `supabase secrets set SMTP_PASS=...`; nothing needs redeploying. If you change mailbox, also change `mailFrom` in `src/lib/brand.ts`.
+- A failed email is tried again after 30 minutes, up to 3 times. A refused password or address, or a send that was cut off midway (it may have gone out), waits on the To do card for someone to press "Try again" or handle it by hand. Nothing is ever sent twice by itself.
+- Every email that goes out is listed under Email campaigns, **Sent** (table `sent_emails`, written only by the sending functions). "Sent" there means GoDaddy accepted it; a refusal by the receiving server comes back as a bounce notice in the mailbox, and every 10 minutes the `check-bounces` function reads only the bounce notices in that mailbox (read-only, nothing is marked as read) and marks the matching email "Bounced" with the reason. An email shows "Delivered" once an hour has passed with no bounce, and only while those checks keep running (`mailbox_checks`).
+- An email step's editor has **Send a test**: the `send-test-email` function sends the step, filled in for the previewed lead, with "[Test]" before the subject, to an address the teammate enters. Team members only, 10 an hour each, and tests count toward the daily limit.
+- Sent emails do not appear in the mailbox's Sent folder, because SMTP does not save a copy there. Replies arrive in the mailbox as usual; press "already replied" on the card, or mark the reply on the People tab, to move that person to the Replied branch.
+
+## WhatsApp webhook
+
+The Meta app's WhatsApp webhook points at the `whatsapp-webhook` function: callback URL `https://cvcpzekfcufyeblnkiqt.supabase.co/functions/v1/whatsapp-webhook`, verify token in the `WHATSAPP_VERIFY_TOKEN` secret, subscribed to the `messages` field. Each incoming message and delivery status is saved as a row in `whatsapp_events`, as Meta sent it. Deliveries are kept only when they carry Meta's signature, which needs the app secret: `supabase secrets set WHATSAPP_APP_SECRET=...` (App settings, Basic). Until it is set, deliveries are answered but dropped.
 
 ## Put it online
 
@@ -65,7 +75,7 @@ The app schedules and records messages, but nothing sends them. A worker still h
 
 ## Where things are
 
-- `src/lib/brand.ts`: product name, agent name and time zone
+- `src/lib/brand.ts`: product name, agent name, time zone and the mailbox emails come from
 - `src/styles.css`: theme colours
 - `src/lib/templates.json`: outreach messages
 - `supabase/functions/_shared/cards.ts`: what Claude is told when it reads a card

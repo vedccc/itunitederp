@@ -160,7 +160,7 @@ export function FlowView({ data }: { data: FlowData }) {
       {tab === "people" && <PeopleTable people={people} now={now} paused={flow.status === "paused"} pending={pending} run={run} />}
       {tab === "todo" && (flow.status === "paused" ? <div className="rounded-xl border border-dashed border-line"><Empty title="This campaign is paused">Resume it to see what is due.</Empty></div> : <FlowTasks tasks={tasks} now={now} />)}
 
-      {current && <FlowStepDrawer key={current.step.id} placed={current} leads={leads} onClose={() => setOpen(null)} onRemove={() => remove(current.step.id)} onChange={(c) => edit(changeStep(doc.steps, current.step.id, c), open.key)} />}
+      {current && <FlowStepDrawer key={current.step.id} flowId={flow.id} placed={current} leads={leads} onClose={() => setOpen(null)} onRemove={() => remove(current.step.id)} onChange={(c) => edit(changeStep(doc.steps, current.step.id, c), open.key)} />}
       {panel === "people" && <FlowPeopleDrawer leads={leads} inFlow={new Set(people.map((p) => p.lead.id))} steps={placed} starting={flow.status === "draft"} busy={pending || saving} onClose={() => setPanel(null)}
         onAdd={(ids) => run(() => addPeople(flow.id, ids), flow.status === "draft" ? "Campaign launched" : `${plural(ids.length, "person", "people")} added`, () => { setPanel(null); setTab("todo"); })} />}
       {panel === "template" && <TemplateDrawer onClose={() => setPanel(null)} onPick={(steps) => { edit(steps, crypto.randomUUID()); setPanel(null); }} />}
