@@ -37,7 +37,7 @@ export async function getFlows() {
   const [flows, tasks, sent, checked] = await Promise.all([
     db.from("flows").select("id, name, steps, status, created_at, people:flow_people (status, outcome, replied_at)").order("created_at", { ascending: false }),
     loadTasks(),
-    db.from("sent_emails").select("id, kind, to_email, to_name, subject, flow_id, flow_name, sent_at, bounced_at, bounce_reason, lead:leads (full_name)")
+    db.from("sent_emails").select("id, kind, to_email, to_name, subject, body, flow_id, flow_name, sent_at, bounced_at, bounce_reason, lead:leads (full_name)")
       .order("sent_at", { ascending: false }).limit(500),
     db.from("mailbox_checks").select("checked_at").maybeSingle(),
   ]);
@@ -49,6 +49,8 @@ export async function getFlows() {
     bounceCheck: checked.data ? ms(checked.data.checked_at) : null,
     sent: sent.data!.map((e) => ({
       id: e.id, test: e.kind === "test", to: e.to_email, toName: e.to_name, subject: e.subject, at: ms(e.sent_at),
+      // Null for test emails sent before the text was kept.
+      body: e.body,
       flow: e.flow_id ? { id: e.flow_id, name: e.flow_name ?? "" } : e.flow_name ? { id: null, name: e.flow_name } : null,
       // For a test, the lead whose details filled it in.
       as: e.lead?.full_name ?? null,

@@ -639,6 +639,7 @@ export type Database = {
       }
       sent_emails: {
         Row: {
+          body: string | null
           bounce_reason: string | null
           bounced_at: string | null
           flow_id: string | null
@@ -656,6 +657,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          body?: string | null
           bounce_reason?: string | null
           bounced_at?: string | null
           flow_id?: string | null
@@ -672,6 +674,7 @@ export type Database = {
           to_name?: string | null
         }
         Update: {
+          body?: string | null
           bounce_reason?: string | null
           bounced_at?: string | null
           flow_id?: string | null

@@ -49,7 +49,7 @@ Deno.serve(async (request) => {
       box.transport.close();
     }
     try {
-      await sql`select private.test_email_sent(${auth.user.id}, ${info.messageId}, ${to}, ${marked}, ${lead}, ${flow})`;
+      await sql`select private.test_email_sent(${auth.user.id}, ${info.messageId}, ${to}, ${marked}, ${lead}, ${flow}, ${body})`;
     } catch (e) {
       console.error("Sent a test but could not record it:", e);
     }
